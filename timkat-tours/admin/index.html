@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Timkat Tours</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg width="30" height="30" viewBox="0 0 32 32" flex-shrink="0"><circle cx="16" cy="16" r="14" fill="none" stroke="#C8963E" stroke-width="1.5"/><path d="M16 4 L20 12 L28 12 L22 18 L24 26 L16 21 L8 26 L10 18 L4 12 L12 12 Z" fill="#C8963E"/></svg>
+    <div>
+      <div class="sidebar-logo-text">Timkat<em>Tours</em></div>
+      <span class="sidebar-logo-sub">Admin Panel</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" onclick="showSection('dashboard')">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="showSection('bookings')">
+      <span class="nav-icon">📋</span><span>Bookings</span>
+      <span class="nav-badge" id="pendingCount">0</span>
+    </button>
+    <button class="nav-item" onclick="showSection('analytics')">
+      <span class="nav-icon">📈</span><span>Analytics</span>
+    </button>
+    <div class="nav-section-label">Content</div>
+    <button class="nav-item" onclick="showSection('tours')">
+      <span class="nav-icon">🗺️</span><span>Tours</span>
+    </button>
+    <button class="nav-item" onclick="showSection('guides')">
+      <span class="nav-icon">👤</span><span>Guides</span>
+    </button>
+    <button class="nav-item" onclick="showSection('destinations')">
+      <span class="nav-icon">📍</span><span>Destinations</span>
+    </button>
+    <div class="nav-section-label">System</div>
+    <button class="nav-item" onclick="showSection('messages')">
+      <span class="nav-icon">💬</span><span>Messages</span>
+      <span class="nav-badge" id="msgCount">3</span>
+    </button>
+    <button class="nav-item" onclick="showSection('reviews')">
+      <span class="nav-icon">⭐</span><span>Reviews</span>
+    </button>
+    <button class="nav-item" onclick="showSection('settings')">
+      <span class="nav-icon">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">👑</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Admin User</div>
+        <div class="sidebar-user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="admin-main">
+  <div class="admin-topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+    </div>
+    <div class="topbar-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Search bookings, tours…" oninput="globalSearch(this.value)" id="globalSearchInput">
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn ghost" onclick="window.open('../index.html')">View Site</button>
+      <button class="topbar-btn primary" onclick="openNewBookingModal()">+ New Booking</button>
+      <button class="topbar-icon-btn" onclick="showAdminToast('No new notifications','')">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <button class="topbar-icon-btn" onclick="confirmLogout()">🚪</button>
+    </div>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="admin-section active" id="section-dashboard">
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="content-grid">
+        <div class="content-card">
+          <div class="card-header">
+            <div class="card-title">Recent Bookings</div>
+            <button class="card-action" onclick="showSection('bookings')">View All →</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="dashBookingTable"></table>
+          </div>
+        </div>
+        <div class="content-card">
+          <div class="card-header">
+            <div class="card-title">Recent Activity</div>
+          </div>
+          <div id="activityFeed"></div>
+        </div>
+      </div>
+      <div class="content-grid">
+        <div class="content-card">
+          <div class="card-header"><div class="card-title">Revenue by Month (2025)</div></div>
+          <div class="chart-area">
+            <div class="bar-chart" id="revenueChart"></div>
+          </div>
+        </div>
+        <div class="content-card">
+          <div class="card-header"><div class="card-title">Tour Popularity</div></div>
+          <div class="chart-area">
+            <div class="bar-chart" id="tourChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ BOOKINGS ══════════ -->
+    <div class="admin-section" id="section-bookings">
+      <div class="search-row">
+        <input class="filter-input" type="text" placeholder="Search by name, email, reference…" oninput="filterBookings(this.value)" id="bookingSearch">
+        <select class="filter-input" style="min-width:160px" onchange="filterBookingsByStatus(this.value)">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button class="topbar-btn primary" onclick="openNewBookingModal()" style="margin-left:auto">+ Add Booking</button>
+        <button class="topbar-btn ghost" onclick="exportBookings()">Export CSV</button>
+      </div>
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title" id="bookingTableTitle">All Bookings</div>
+          <div style="font-size:12px;color:var(--text-light)" id="bookingCount"></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="bookingsTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ANALYTICS ══════════ -->
+    <div class="admin-section" id="section-analytics">
+      <div class="stat-grid" id="analyticsStatGrid"></div>
+      <div class="content-grid">
+        <div class="content-card">
+          <div class="card-header"><div class="card-title">Bookings by Tour Type</div></div>
+          <div class="chart-area" id="typeChartArea">
+            <div class="bar-chart" id="typeChart"></div>
+          </div>
+        </div>
+        <div class="content-card">
+          <div class="card-header"><div class="card-title">Revenue Sources</div></div>
+          <div style="padding:20px" id="revenueSources"></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-header"><div class="card-title">Traveler Nationalities</div></div>
+        <div style="padding:20px" id="nationalityChart"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ TOURS ══════════ -->
+    <div class="admin-section" id="section-tours">
+      <div class="search-row">
+        <input class="filter-input" type="text" placeholder="Search tours…" oninput="filterToursList(this.value)">
+        <button class="topbar-btn primary" onclick="openAddTourModal()" style="margin-left:auto">+ Add Tour</button>
+      </div>
+      <div class="admin-grid" id="toursAdminGrid"></div>
+    </div>
+
+    <!-- ══════════ GUIDES ══════════ -->
+    <div class="admin-section" id="section-guides">
+      <div class="search-row">
+        <input class="filter-input" type="text" placeholder="Search guides…" oninput="filterGuidesList(this.value)">
+        <button class="topbar-btn primary" onclick="openAddGuideModal()" style="margin-left:auto">+ Add Guide</button>
+      </div>
+      <div class="admin-grid" id="guidesAdminGrid"></div>
+    </div>
+
+    <!-- ══════════ DESTINATIONS ══════════ -->
+    <div class="admin-section" id="section-destinations">
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">All Destinations</div>
+          <button class="card-action" onclick="openAddDestModal()">+ Add Destination</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="destTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ MESSAGES ══════════ -->
+    <div class="admin-section" id="section-messages">
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">Contact Messages</div>
+          <div style="font-size:12px;color:var(--text-light)" id="msgBadge">3 unread</div>
+        </div>
+        <div id="messagesList"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ REVIEWS ══════════ -->
+    <div class="admin-section" id="section-reviews">
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">Guest Reviews</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px;color:var(--gold)">★</span>
+            <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700" id="avgRating">4.9</span>
+            <span style="font-size:12px;color:var(--text-light)">(average)</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="reviewsTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SETTINGS ══════════ -->
+    <div class="admin-section" id="section-settings">
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h4>🌐 Site Settings</h4>
+          <div class="toggle-row"><span class="toggle-lbl">AI Chat Enabled</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Booking System Live</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Newsletter Sign-ups</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Cookie Banner</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Maintenance Mode</span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+        </div>
+        <div class="settings-card">
+          <h4>📧 Email Notifications</h4>
+          <div class="toggle-row"><span class="toggle-lbl">New Booking Alert</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Cancellation Alert</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Contact Form Alert</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Payment Received</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><span class="toggle-lbl">Daily Summary</span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+        </div>
+        <div class="settings-card">
+          <h4>💰 Pricing Settings</h4>
+          <div class="m-form-group"><label class="m-label">Default Currency</label>
+            <select class="m-input"><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option></select>
+          </div>
+          <div class="m-form-group"><label class="m-label">Deposit Percentage</label>
+            <input class="m-input" type="number" value="20" min="10" max="50"> </div>
+          <div class="m-form-group"><label class="m-label">Cancellation Days</label>
+            <input class="m-input" type="number" value="21" min="7">
+          </div>
+          <button class="m-btn primary" onclick="showAdminToast('Pricing settings saved!','success')">Save Pricing</button>
+        </div>
+        <div class="settings-card">
+          <h4>🤖 AI Chat Settings</h4>
+          <div class="m-form-group"><label class="m-label">AI Model</label>
+            <select class="m-input"><option>claude-sonnet-4-20250514</option><option>claude-haiku</option></select>
+          </div>
+          <div class="m-form-group"><label class="m-label">Response Language</label>
+            <select class="m-input"><option>English (default)</option><option>Amharic</option><option>French</option><option>German</option></select>
+          </div>
+          <div class="toggle-row"><span class="toggle-lbl">Auto-suggest Tours</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row" style="margin-top:12px"><span class="toggle-lbl">Log Chat History</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <button class="m-btn primary" style="margin-top:16px" onclick="showAdminToast('AI settings saved!','success')">Save AI Settings</button>
+        </div>
+        <div class="settings-card" style="grid-column:span 2">
+          <h4>👤 Admin Account</h4>
+          <div class="m-row">
+            <div class="m-form-group"><label class="m-label">Full Name</label><input class="m-input" value="Admin User"></div>
+            <div class="m-form-group"><label class="m-label">Email</label><input class="m-input" type="email" value="admin@timkattours.com"></div>
+          </div>
+          <div class="m-row">
+            <div class="m-form-group"><label class="m-label">New Password</label><input class="m-input" type="password" placeholder="Leave blank to keep current"></div>
+            <div class="m-form-group"><label class="m-label">Confirm Password</label><input class="m-input" type="password" placeholder="Confirm new password"></div>
+          </div>
+          <button class="m-btn primary" onclick="showAdminToast('Account settings saved!','success')">Save Account</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /admin-content -->
+</div><!-- /admin-main -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('bookingModal')">✕</button>
+    <h3 id="bookingModalTitle">New Booking</h3>
+    <div class="m-row">
+      <div class="m-form-group"><label class="m-label">First Name *</label><input class="m-input" id="m-fname" placeholder="James"></div>
+      <div class="m-form-group"><label class="m-label">Last Name *</label><input class="m-input" id="m-lname" placeholder="Mitchell"></div>
+    </div>
+    <div class="m-form-group"><label class="m-label">Email *</label><input class="m-input" type="email" id="m-email" placeholder="james@example.com"></div>
+    <div class="m-form-group"><label class="m-label">Phone</label><input class="m-input" type="tel" id="m-phone" placeholder="+1 555 000 0000"></div>
+    <div class="m-row">
+      <div class="m-form-group"><label class="m-label">Tour *</label>
+        <select class="m-input" id="m-tour">
+          <option value="">Select tour</option>
+          <option value="Lalibela Rock-Hewn Churches" data-price="1890">Lalibela Rock-Hewn Churches</option>
+          <option value="Danakil Depression Expedition" data-price="2450">Danakil Depression Expedition</option>
+          <option value="Simien Mountains Trek" data-price="2190">Simien Mountains Trek</option>
+          <option value="Omo Valley Tribal Journey" data-price="3200">Omo Valley Tribal Journey</option>
+          <option value="Harar Ancient City" data-price="980">Harar Ancient City</option>
+          <option value="Axum Ancient Kingdom" data-price="1350">Axum Ancient Kingdom</option>
+          <option value="Coffee Origins Journey" data-price="1740">Coffee Origins Journey</option>
+          <option value="Ethiopia Complete Circuit" data-price="5800">Ethiopia Complete Circuit</option>
+        </select>
+      </div>
+      <div class="m-form-group"><label class="m-label">Group Size</label>
+        <select class="m-input" id="m-group">
+          <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+    </div>
+    <div class="m-row">
+      <div class="m-form-group"><label class="m-label">Travel Date *</label><input class="m-input" type="date" id="m-date"></div>
+      <div class="m-form-group"><label class="m-label">Status</label>
+        <select class="m-input" id="m-status">
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div class="m-form-group"><label class="m-label">Notes</label><textarea class="m-input" id="m-notes" rows="2" placeholder="Any special requirements or notes..." style="resize:vertical"></textarea></div>
+    <div class="m-actions">
+      <button class="m-btn secondary" onclick="closeModal('bookingModal')">Cancel</button>
+      <button class="m-btn primary" onclick="saveBookingModal()">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    <h3>Booking Details</h3>
+    <div id="detailContent" style="font-size:14px;color:var(--text-mid);line-height:2"></div>
+    <div class="m-actions" style="margin-top:20px">
+      <button class="m-btn secondary" onclick="closeModal('detailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-toasts" id="adminToasts"></div>
+
+<script>
+// ── DATA ──────────────────────────────────
+const TOUR_DATA = [
+  {id:1,name:'Lalibela Rock-Hewn Churches',type:'cultural',duration:'5 days',price:1890,rating:4.9,reviews:284,img:'https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=400&q=80',status:'Active'},
+  {id:2,name:'Danakil Depression Expedition',type:'adventure',duration:'4 days',price:2450,rating:4.8,reviews:156,img:'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=400&q=80',status:'Active'},
+  {id:3,name:'Simien Mountains Trek',type:'adventure',duration:'7 days',price:2190,rating:4.9,reviews:198,img:'https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=400&q=80',status:'Active'},
+  {id:4,name:'Omo Valley Tribal Journey',type:'cultural',duration:'8 days',price:3200,rating:4.9,reviews:132,img:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=400&q=80',status:'Active'},
+  {id:5,name:'Harar Ancient City',type:'cultural',duration:'3 days',price:980,rating:4.8,reviews:92,img:'https://images.unsplash.com/photo-1586348943529-beaae6c28db9?w=400&q=80',status:'Active'},
+  {id:6,name:'Axum Ancient Kingdom',type:'cultural',duration:'4 days',price:1350,rating:4.7,reviews:78,img:'https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&q=80',status:'Active'},
+  {id:7,name:'Coffee Origins Journey',type:'cultural',duration:'6 days',price:1740,rating:5.0,reviews:66,img:'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=400&q=80',status:'Active'},
+  {id:8,name:'Ethiopia Complete Circuit',type:'mixed',duration:'18 days',price:5800,rating:5.0,reviews:48,img:'https://images.unsplash.com/photo-1608555855762-2b657eb1c348?w=400&q=80',status:'Active'},
+];
+
+const GUIDE_DATA = [
+  {name:'Dawit Bekele',role:'Senior Cultural Guide',years:14,rating:4.9,tours:680,img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',status:'Active'},
+  {name:'Tigist Alemu',role:'Wildlife & Trekking Guide',years:10,rating:5.0,tours:420,img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80',status:'Active'},
+  {name:'Yohannes Tesfaye',role:'Danakil Specialist',years:9,rating:4.9,tours:310,img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80',status:'Active'},
+  {name:'Mekdes Girma',role:'Omo Valley Guide',years:8,rating:5.0,tours:290,img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80',status:'Active'},
+  {name:'Selemon Haile',role:'History & Heritage Guide',years:12,rating:4.8,tours:560,img:'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=400&q=80',status:'Active'},
+  {name:'Eyerusalem Tadesse',role:'Photography Guide',years:7,rating:4.9,tours:240,img:'https://images.unsplash.com/photo-1542206395-9feb3edaa68d?w=400&q=80',status:'On Leave'},
+];
+
+const DEST_DATA = [
+  {name:'Lalibela',region:'Amhara',tours:8,visitors:1240,status:'Active'},
+  {name:'Simien Mountains',region:'Amhara / Tigray',tours:5,visitors:980,status:'Active'},
+  {name:'Danakil Depression',region:'Afar',tours:4,visitors:620,status:'Active'},
+  {name:'Omo Valley',region:'SNNPR',tours:6,visitors:740,status:'Active'},
+  {name:'Harar',region:'Harari',tours:3,visitors:490,status:'Active'},
+  {name:'Axum',region:'Tigray',tours:4,visitors:570,status:'Active'},
+  {name:'Gondar',region:'Amhara',tours:3,visitors:430,status:'Active'},
+  {name:'Bale Mountains',region:'Oromia',tours:4,visitors:380,status:'Seasonal'},
+];
+
+const MESSAGES_DATA = [
+  {id:1,from:'Sarah Mitchell',email:'sarah@gmail.com',subject:'Group tour enquiry — 8 people',date:'2025-01-15',read:false,msg:'Hi, we are a group of 8 friends interested in the Lalibela tour in March 2025. Can you accommodate us and what would the group rate be?'},
+  {id:2,from:'Thomas Weber',email:'thomas.w@web.de',subject:'Danakil expedition questions',date:'2025-01-14',read:false,msg:'I have some questions about safety and what to bring for the Danakil expedition. I have a heart condition — is this tour suitable?'},
+  {id:3,from:'Priya Sharma',email:'priya.s@gmail.com',subject:'Custom coffee tour request',date:'2025-01-13',read:false,msg:'I run a specialty coffee business and would love a bespoke coffee origins tour for me and 3 colleagues. Do you do corporate/trade tours?'},
+  {id:4,from:'James Chen',email:'james.c@outlook.com',subject:'Visa assistance question',date:'2025-01-12',read:true,msg:'Can Timkat Tours help with visa applications or do you have a recommended visa service?'},
+  {id:5,from:'Marie Dupont',email:'marie.d@orange.fr',subject:'Merci — incredible experience',date:'2025-01-11',read:true,msg:'Just returned from the Omo Valley tour with Mekdes. It was the trip of a lifetime. Please thank the whole team from me.'},
+];
+
+const REVIEWS_DATA = [
+  {name:'Sarah Mitchell',tour:'Lalibela Rock-Hewn Churches',rating:5,date:'2025-01-10',review:'Absolutely unforgettable. Dawit is a genius guide.',status:'Published'},
+  {name:'James Okonkwo',tour:'Danakil Expedition',rating:5,date:'2025-01-08',review:'Otherworldly experience. Best tour company I have used in 15 years of travel.',status:'Published'},
+  {name:'Thomas Weber',tour:'Simien Mountains Trek',rating:5,date:'2025-01-05',review:'The Gelada baboons were sitting right next to us. Incredible.',status:'Published'},
+  {name:'Marie Dupont',tour:'Omo Valley Journey',rating:5,date:'2025-01-03',review:'Mekdes is outstanding. She speaks Hamer and Mursi fluently!',status:'Published'},
+  {name:'Anonymous',tour:'Coffee Origins Journey',rating:4,date:'2024-12-28',review:'Great tour but one lodge was a bit basic.',status:'Pending'},
+];
+
+// ── BOOKINGS STATE ────────────────
+let allBookings = [];
+let editingBookingId = null;
+
+function loadBookings() {
+  const stored = JSON.parse(localStorage.getItem('timkat_bookings') || '[]');
+  if (stored.length === 0) {
+    // Seed with demo data
+    allBookings = [
+      {id:'TK-DEMO0001',date:'2025-01-15T10:30:00Z',tour:'Lalibela Rock-Hewn Churches',name:'Sarah Mitchell',email:'sarah@gmail.com',phone:'+44 7700 900001',travelDate:'2025-03-12',group:'2',price:3780,status:'Confirmed',notes:'Vegetarian meal required'},
+      {id:'TK-DEMO0002',date:'2025-01-14T14:22:00Z',tour:'Danakil Depression Expedition',name:'James Okonkwo',email:'james@gmail.com',phone:'+234 801 234 5678',travelDate:'2025-02-20',group:'1',price:2450,status:'In Progress',notes:''},
+      {id:'TK-DEMO0003',date:'2025-01-13T09:15:00Z',tour:'Simien Mountains Trek',name:'Thomas Weber',email:'thomas@web.de',phone:'+49 176 123 4567',travelDate:'2025-04-05',group:'3',price:6570,status:'Confirmed',notes:'Experienced trekker'},
+      {id:'TK-DEMO0004',date:'2025-01-12T16:45:00Z',tour:'Omo Valley Tribal Journey',name:'Marie Dupont',email:'marie@orange.fr',phone:'+33 6 12 34 56 78',travelDate:'2025-03-28',group:'2',price:6400,status:'Pending',notes:''},
+      {id:'TK-DEMO0005',date:'2025-01-10T11:30:00Z',tour:'Ethiopia Complete Circuit',name:'David Chen',email:'david@gmail.com',phone:'+1 415 555 0123',travelDate:'2025-05-10',group:'2',price:11600,status:'Confirmed',notes:'Anniversary trip'},
+      {id:'TK-DEMO0006',date:'2025-01-08T13:00:00Z',tour:'Coffee Origins Journey',name:'Priya Sharma',email:'priya@gmail.com',phone:'+91 98765 43210',travelDate:'2025-02-14',group:'4',price:6960,status:'Completed',notes:'Coffee industry professional'},
+      {id:'TK-DEMO0007',date:'2025-01-05T10:00:00Z',tour:'Harar Ancient City',name:'Lena Müller',email:'lena@gmail.com',phone:'+49 151 987 6543',travelDate:'2025-01-28',group:'2',price:1960,status:'Cancelled',notes:'Visa issue'},
+    ];
+    localStorage.setItem('timkat_bookings', JSON.stringify(allBookings));
+  } else {
+    allBookings = stored;
+  }
+}
+
+// ── NAVIGATION ────────────────────
+function showSection(name) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => {
+    if (b.getAttribute('onclick') === `showSection('${name}')`) b.classList.add('active');
+  });
+  const titles = {dashboard:'Dashboard',bookings:'Bookings',analytics:'Analytics',tours:'Tours',guides:'Guides',destinations:'Destinations',messages:'Messages',reviews:'Reviews',settings:'Settings'};
+  document.getElementById('pageTitle').textContent = titles[name] || name;
+
+  if (name === 'bookings') renderBookingsTable(allBookings);
+  if (name === 'tours') renderToursAdmin(TOUR_DATA);
+  if (name === 'guides') renderGuidesAdmin(GUIDE_DATA);
+  if (name === 'destinations') renderDestTable();
+  if (name === 'messages') renderMessages();
+  if (name === 'reviews') renderReviews();
+  if (name === 'analytics') renderAnalytics();
+}
+
+// ── DASHBOARD ─────────────────────
+function renderDashboard() {
+  loadBookings();
+  const total = allBookings.length;
+  const pending = allBookings.filter(b => b.status === 'Pending').length;
+  const revenue = allBookings.filter(b => b.status !== 'Cancelled').reduce((s, b) => s + (b.price || 0), 0);
+  const confirmed = allBookings.filter(b => b.status === 'Confirmed').length;
+
+  document.getElementById('pendingCount').textContent = pending || '';
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card gold"><div class="stat-label">Total Bookings</div><div class="stat-value">${total}</div><div class="stat-change up">↑ 12% this month</div><div class="stat-icon">📋</div></div>
+    <div class="stat-card green"><div class="stat-label">Total Revenue</div><div class="stat-value">$${(revenue/1000).toFixed(1)}k</div><div class="stat-change up">↑ 18% vs last month</div><div class="stat-icon">💰</div></div>
+    <div class="stat-card blue"><div class="stat-label">Confirmed</div><div class="stat-value">${confirmed}</div><div class="stat-change up">↑ 8% this month</div><div class="stat-icon">✅</div></div>
+    <div class="stat-card red"><div class="stat-label">Pending Review</div><div class="stat-value">${pending}</div><div class="stat-change ${pending > 2 ? 'down' : 'up'}">${pending} need attention</div><div class="stat-icon">⏳</div></div>`;
+
+  // Recent bookings table
+  const recent = allBookings.slice(0, 5);
+  document.getElementById('dashBookingTable').innerHTML = `
+    <thead><tr><th>Name</th><th>Tour</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>${recent.map(b => `
+      <tr>
+        <td><strong>${b.name}</strong><br><span style="font-size:11px;color:var(--text-light)">${b.email}</span></td>
+        <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.tour}</td>
+        <td>${b.travelDate || 'TBD'}</td>
+        <td style="font-weight:600;color:var(--gold-dark)">$${Number(b.price).toLocaleString()}</td>
+        <td><span class="status-badge ${b.status.toLowerCase().replace(' ','-')}">${b.status}</span></td>
+      </tr>`).join('')}
+    </tbody>`;
+
+  // Activity
+  const activities = [
+    {dot:'dot-green',text:`<strong>New booking confirmed</strong> — ${allBookings[0]?.name || 'Guest'} booked ${allBookings[0]?.tour || 'a tour'}`,time:'2 min ago'},
+    {dot:'dot-gold',text:`<strong>Payment received</strong> — $${allBookings[1]?.price?.toLocaleString() || '3,780'} from ${allBookings[1]?.name || 'Guest'}`,time:'18 min ago'},
+    {dot:'dot-blue',text:`<strong>New message</strong> — Sarah Mitchell sent a group enquiry`,time:'45 min ago'},
+    {dot:'dot-red',text:`<strong>Cancellation</strong> — Lena Müller cancelled Harar tour (visa issue)`,time:'2 hrs ago'},
+    {dot:'dot-green',text:`<strong>Review received</strong> — Thomas Weber gave 5 stars for Simien Trek`,time:'4 hrs ago'},
+    {dot:'dot-gold',text:`<strong>Tour completed</strong> — Priya Sharma finished Coffee Origins Journey`,time:'Yesterday'},
+  ];
+  document.getElementById('activityFeed').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot ${a.dot}"></div>
+      <div class="activity-text">${a.text}</div>
+      <div class="activity-time">${a.time}</div>
+    </div>`).join('');
+
+  // Revenue chart
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const revData = [28,35,42,38,55,62,45,38,58,72,65,80];
+  const maxRev = Math.max(...revData);
+  document.getElementById('revenueChart').innerHTML = months.map((m,i) => `
+    <div class="bar-wrap">
+      <div class="bar-val">$${revData[i]}k</div>
+      <div class="bar" style="height:${(revData[i]/maxRev)*120}px" title="${m}: $${revData[i]}k"></div>
+      <div class="bar-label">${m}</div>
+    </div>`).join('');
+
+  // Tour popularity chart
+  const tourPop = TOUR_DATA.map(t => ({name:t.name.split(' ').slice(0,2).join(' '), val:t.reviews}));
+  const maxTour = Math.max(...tourPop.map(t => t.val));
+  document.getElementById('tourChart').innerHTML = tourPop.map(t => `
+    <div class="bar-wrap">
+      <div class="bar-val">${t.val}</div>
+      <div class="bar" style="height:${(t.val/maxTour)*120}px;background:var(--gold-dark)" title="${t.name}: ${t.val} reviews"></div>
+      <div class="bar-label">${t.name}</div>
+    </div>`).join('');
+}
+
+// ── BOOKINGS TABLE ────────────────
+function renderBookingsTable(list) {
+  document.getElementById('bookingCount').textContent = `${list.length} bookings`;
+  document.getElementById('bookingsTable').innerHTML = `
+    <thead><tr><th>Reference</th><th>Guest</th><th>Tour</th><th>Travel Date</th><th>Group</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${list.map(b => `
+      <tr>
+        <td style="font-size:11px;font-weight:700;color:var(--gold-dark);letter-spacing:0.5px">${b.id}</td>
+        <td><strong>${b.name}</strong><br><span style="font-size:11px;color:var(--text-light)">${b.email}</span></td>
+        <td style="font-size:12.5px;max-width:140px">${b.tour}</td>
+        <td>${b.travelDate || '—'}</td>
+        <td style="text-align:center">${b.group}</td>
+        <td style="font-weight:600;color:var(--gold-dark)">$${Number(b.price).toLocaleString()}</td>
+        <td><span class="status-badge ${b.status.toLowerCase().replace(' ','-')}">${b.status}</span></td>
+        <td>
+          <button class="action-btn" onclick="viewBooking('${b.id}')">View</button>
+          <button class="action-btn" onclick="editBooking('${b.id}')">Edit</button>
+          <button class="action-btn danger" onclick="deleteBooking('${b.id}')">Delete</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+function filterBookings(q) {
+  const filtered = allBookings.filter(b =>
+    b.name.toLowerCase().includes(q.toLowerCase()) ||
+    b.email.toLowerCase().includes(q.toLowerCase()) ||
+    b.id.toLowerCase().includes(q.toLowerCase()) ||
+    b.tour.toLowerCase().includes(q.toLowerCase())
+  );
+  renderBookingsTable(filtered);
+}
+
+function filterBookingsByStatus(status) {
+  const filtered = status ? allBookings.filter(b => b.status === status) : allBookings;
+  renderBookingsTable(filtered);
+}
+
+function viewBooking(id) {
+  const b = allBookings.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('detailContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px">
+      <div><strong>Reference:</strong> ${b.id}</div>
+      <div><strong>Status:</strong> <span class="status-badge ${b.status.toLowerCase().replace(' ','-')}">${b.status}</span></div>
+      <div><strong>Name:</strong> ${b.name}</div>
+      <div><strong>Email:</strong> ${b.email}</div>
+      <div><strong>Phone:</strong> ${b.phone || '—'}</div>
+      <div><strong>Tour:</strong> ${b.tour}</div>
+      <div><strong>Travel Date:</strong> ${b.travelDate || '—'}</div>
+      <div><strong>Group Size:</strong> ${b.group} people</div>
+      <div><strong>Total Price:</strong> $${Number(b.price).toLocaleString()}</div>
+      <div><strong>Deposit (20%):</strong> $${Math.round(b.price * 0.2).toLocaleString()}</div>
+      <div><strong>Booked On:</strong> ${new Date(b.date).toLocaleDateString()}</div>
+      <div><strong>Notes:</strong> ${b.notes || 'None'}</div>
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function editBooking(id) {
+  const b = allBookings.find(x => x.id === id);
+  if (!b) return;
+  editingBookingId = id;
+  document.getElementById('bookingModalTitle').textContent = 'Edit Booking';
+  document.getElementById('m-fname').value = b.name.split(' ')[0] || '';
+  document.getElementById('m-lname').value = b.name.split(' ').slice(1).join(' ') || '';
+  document.getElementById('m-email').value = b.email || '';
+  document.getElementById('m-phone').value = b.phone || '';
+  document.getElementById('m-tour').value = b.tour || '';
+  document.getElementById('m-group').value = b.group || '2';
+  document.getElementById('m-date').value = b.travelDate || '';
+  document.getElementById('m-status').value = b.status || 'Pending';
+  document.getElementById('m-notes').value = b.notes || '';
+  document.getElementById('bookingModal').classList.add('open');
+}
+
+function deleteBooking(id) {
+  if (!confirm('Delete this booking? This cannot be undone.')) return;
+  allBookings = allBookings.filter(b => b.id !== id);
+  localStorage.setItem('timkat_bookings', JSON.stringify(allBookings));
+  renderBookingsTable(allBookings);
+  renderDashboard();
+  showAdminToast('Booking deleted', 'error');
+}
+
+function openNewBookingModal() {
+  editingBookingId = null;
+  document.getElementById('bookingModalTitle').textContent = 'New Booking';
+  ['m-fname','m-lname','m-email','m-phone','m-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-tour').value = '';
+  document.getElementById('m-group').value = '2';
+  document.getElementById('m-date').value = '';
+  document.getElementById('m-status').value = 'Pending';
+  document.getElementById('bookingModal').classList.add('open');
+}
+
+function saveBookingModal() {
+  const fname = document.getElementById('m-fname').value.trim();
+  const lname = document.getElementById('m-lname').value.trim();
+  const email = document.getElementById('m-email').value.trim();
+  const tour = document.getElementById('m-tour').value;
+  const date = document.getElementById('m-date').value;
+  if (!fname || !email || !tour || !date) { showAdminToast('Please fill all required fields', 'error'); return; }
+
+  const sel = document.getElementById('m-tour');
+  const opt = sel.options[sel.selectedIndex];
+  const price = (parseInt(opt.dataset.price || 0)) * parseInt(document.getElementById('m-group').value);
+
+  if (editingBookingId) {
+    const idx = allBookings.findIndex(b => b.id === editingBookingId);
+    if (idx >= 0) {
+      allBookings[idx] = { ...allBookings[idx], name:`${fname} ${lname}`, email, phone:document.getElementById('m-phone').value, tour, travelDate:date, group:document.getElementById('m-group').value, status:document.getElementById('m-status').value, notes:document.getElementById('m-notes').value, price };
+    }
+    showAdminToast('Booking updated!', 'success');
+  } else {
+    const booking = { id:'TK-'+Math.random().toString(36).substr(2,8).toUpperCase(), date:new Date().toISOString(), name:`${fname} ${lname}`, email, phone:document.getElementById('m-phone').value, tour, travelDate:date, group:document.getElementById('m-group').value, price, status:document.getElementById('m-status').value, notes:document.getElementById('m-notes').value };
+    allBookings.unshift(booking);
+    showAdminToast('Booking created!', 'success');
+  }
+  localStorage.setItem('timkat_bookings', JSON.stringify(allBookings));
+  closeModal('bookingModal');
+  renderBookingsTable(allBookings);
+  renderDashboard();
+}
+
+function exportBookings() {
+  const headers = ['ID','Name','Email','Phone','Tour','Travel Date','Group','Price','Status','Notes'];
+  const rows = allBookings.map(b => [b.id,b.name,b.email,b.phone||'',b.tour,b.travelDate||'',b.group,b.price,b.status,b.notes||''].map(v => `"${v}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'timkat-bookings.csv';
+  a.click();
+  showAdminToast('Bookings exported!', 'success');
+}
+
+// ── TOURS ADMIN ───────────────────
+function renderToursAdmin(list) {
+  document.getElementById('toursAdminGrid').innerHTML = list.map(t => `
+    <div class="admin-item-card">
+      <div class="admin-item-img"><img src="${t.img}" alt="${t.name}" loading="lazy"></div>
+      <div class="admin-item-body">
+        <div class="admin-item-name">${t.name}</div>
+        <div class="admin-item-meta">${t.type} · ${t.duration} · $${t.price.toLocaleString()} · ★${t.rating}</div>
+        <div style="margin-bottom:10px"><span class="status-badge ${t.status === 'Active' ? 'confirmed' : 'cancelled'}">${t.status}</span></div>
+        <div class="admin-item-actions">
+          <button class="action-btn" onclick="showAdminToast('Edit tour: ${t.name}','')">Edit</button>
+          <button class="action-btn" onclick="window.open('../tour-detail.html?id=${t.id}','_blank')">View</button>
+          <button class="action-btn danger" onclick="showAdminToast('Tour archived','error')">Archive</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterToursList(q) {
+  renderToursAdmin(TOUR_DATA.filter(t => t.name.toLowerCase().includes(q.toLowerCase()) || t.type.toLowerCase().includes(q.toLowerCase())));
+}
+
+function openAddTourModal() { showAdminToast('Add tour form would open here',''); }
+
+// ── GUIDES ADMIN ──────────────────
+function renderGuidesAdmin(list) {
+  document.getElementById('guidesAdminGrid').innerHTML = list.map(g => `
+    <div class="admin-item-card">
+      <div class="admin-item-img"><img src="${g.img}" alt="${g.name}" loading="lazy"></div>
+      <div class="admin-item-body">
+        <div class="admin-item-name">${g.name}</div>
+        <div class="admin-item-meta">${g.role} · ${g.years} yrs · ★${g.rating} · ${g.tours} tours</div>
+        <div style="margin-bottom:10px"><span class="status-badge ${g.status === 'Active' ? 'confirmed' : 'pending'}">${g.status}</span></div>
+        <div class="admin-item-actions">
+          <button class="action-btn" onclick="showAdminToast('Edit guide: ${g.name}','')">Edit</button>
+          <button class="action-btn action-btn.success" onclick="showAdminToast('Assigned!','success')">Assign Tour</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterGuidesList(q) {
+  renderGuidesAdmin(GUIDE_DATA.filter(g => g.name.toLowerCase().includes(q.toLowerCase()) || g.role.toLowerCase().includes(q.toLowerCase())));
+}
+
+function openAddGuideModal() { showAdminToast('Add guide form would open here',''); }
+
+// ── DESTINATIONS TABLE ────────────
+function renderDestTable() {
+  document.getElementById('destTable').innerHTML = `
+    <thead><tr><th>Destination</th><th>Region</th><th>Active Tours</th><th>Visitors (YTD)</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${DEST_DATA.map(d => `
+      <tr>
+        <td><strong>${d.name}</strong></td>
+        <td>${d.region}</td>
+        <td style="text-align:center">${d.tours}</td>
+        <td style="text-align:center">${d.visitors.toLocaleString()}</td>
+        <td><span class="status-badge ${d.status === 'Active' ? 'confirmed' : 'pending'}">${d.status}</span></td>
+        <td><button class="action-btn" onclick="showAdminToast('Editing ${d.name}','')">Edit</button></td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+function openAddDestModal() { showAdminToast('Add destination form would open here',''); }
+
+// ── MESSAGES ──────────────────────
+function renderMessages() {
+  document.getElementById('messagesList').innerHTML = MESSAGES_DATA.map(m => `
+    <div style="padding:18px 22px;border-bottom:1px solid #f5f0e8;${!m.read ? 'background:#fffef5' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <strong style="font-size:14px;color:var(--earth)">${m.from}</strong>
+          <span style="font-size:12px;color:var(--text-light);margin-left:10px">${m.email}</span>
+          ${!m.read ? '<span class="status-badge pending" style="margin-left:8px">New</span>' : ''}
+        </div>
+        <span style="font-size:11px;color:var(--text-light)">${m.date}</span>
+      </div>
+      <div style="font-size:13.5px;font-weight:600;color:var(--text-mid);margin-bottom:6px">${m.subject}</div>
+      <div style="font-size:13px;color:var(--text-light);line-height:1.65">${m.msg}</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="action-btn" onclick="showAdminToast('Reply sent to ${m.from}!','success')">Reply</button>
+        <button class="action-btn" onclick="showAdminToast('Marked as read','')">Mark Read</button>
+        <button class="action-btn danger" onclick="showAdminToast('Message deleted','error')">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── REVIEWS ───────────────────────
+function renderReviews() {
+  document.getElementById('reviewsTable').innerHTML = `
+    <thead><tr><th>Guest</th><th>Tour</th><th>Rating</th><th>Review</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${REVIEWS_DATA.map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td style="font-size:12.5px">${r.tour}</td>
+        <td style="color:var(--gold);font-size:15px">${'★'.repeat(r.rating)}</td>
+        <td style="font-size:13px;color:var(--text-mid);max-width:200px">"${r.review}"</td>
+        <td>${r.date}</td>
+        <td><span class="status-badge ${r.status === 'Published' ? 'confirmed' : 'pending'}">${r.status}</span></td>
+        <td>
+          <button class="action-btn" onclick="showAdminToast('Review published!','success')">Publish</button>
+          <button class="action-btn danger" onclick="showAdminToast('Review hidden','error')">Hide</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+// ── ANALYTICS ────────────────────
+function renderAnalytics() {
+  const total = allBookings.length;
+  const revenue = allBookings.filter(b => b.status !== 'Cancelled').reduce((s,b) => s + b.price, 0);
+  document.getElementById('analyticsStatGrid').innerHTML = `
+    <div class="stat-card gold"><div class="stat-label">Total Revenue</div><div class="stat-value">$${(revenue/1000).toFixed(1)}k</div><div class="stat-change up">↑ 24% YoY</div><div class="stat-icon">💰</div></div>
+    <div class="stat-card green"><div class="stat-label">Avg Booking Value</div><div class="stat-value">$${total ? Math.round(revenue/total).toLocaleString() : 0}</div><div class="stat-change up">↑ 11% this month</div><div class="stat-icon">📊</div></div>
+    <div class="stat-card blue"><div class="stat-label">Conversion Rate</div><div class="stat-value">68%</div><div class="stat-change up">↑ 5% this month</div><div class="stat-icon">🎯</div></div>
+    <div class="stat-card red"><div class="stat-label">Cancellation Rate</div><div class="stat-value">4%</div><div class="stat-change up">↓ 2% improvement</div><div class="stat-icon">❌</div></div>`;
+
+  const types = {cultural:0,adventure:0,mixed:0};
+  allBookings.forEach(b => { const t = TOUR_DATA.find(t=>t.name===b.tour); if(t) types[t.type] = (types[t.type]||0)+1; });
+  const typeMax = Math.max(...Object.values(types), 1);
+  document.getElementById('typeChart').innerHTML = Object.entries(types).map(([k,v]) => `
+    <div class="bar-wrap">
+      <div class="bar-val">${v}</div>
+      <div class="bar" style="height:${(v/typeMax)*120}px"></div>
+      <div class="bar-label">${k}</div>
+    </div>`).join('');
+
+  document.getElementById('revenueSources').innerHTML = `
+    ${[['Cultural Tours','52%','#C8963E'],['Adventure Tours','31%','#1A5C36'],['Complete Circuits','17%','#3b82f6']].map(([label,pct,color]) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f5f0e8">
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:12px;height:12px;border-radius:50%;background:${color}"></div><span style="font-size:14px">${label}</span></div>
+        <div style="font-size:14px;font-weight:700;color:var(--earth)">${pct}</div>
+      </div>`).join('')}`;
+
+  document.getElementById('nationalityChart').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+    ${[['🇬🇧','UK','24%'],['🇺🇸','USA','22%'],['🇩🇪','Germany','18%'],['🇫🇷','France','12%'],['🇳🇱','Netherlands','8%'],['🇯🇵','Japan','6%'],['🇦🇺','Australia','5%'],['🇮🇳','India','3%'],['🇨🇦','Canada','1%'],['🌍','Other','1%']].map(([flag,country,pct]) => `
+      <div style="text-align:center;padding:16px 10px;background:#f8f4ee;border-radius:6px">
+        <div style="font-size:26px">${flag}</div>
+        <div style="font-size:13px;font-weight:600;margin:4px 0;color:var(--text)">${country}</div>
+        <div style="font-size:18px;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gold-dark)">${pct}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ── UTILITIES ─────────────────────
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+function showAdminToast(msg, type) {
+  const container = document.getElementById('adminToasts');
+  const toast = document.createElement('div');
+  toast.className = 'admin-toast' + (type ? ' '+type : '');
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 30);
+  setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3500);
+}
+
+function globalSearch(q) {
+  if (!q) return;
+  const found = allBookings.filter(b => b.name.toLowerCase().includes(q.toLowerCase()) || b.id.toLowerCase().includes(q.toLowerCase()) || b.tour.toLowerCase().includes(q.toLowerCase()));
+  if (found.length) {
+    showSection('bookings');
+    renderBookingsTable(found);
+  }
+}
+
+function confirmLogout() {
+  if (confirm('Log out of admin panel?')) window.location.href = '../index.html';
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── INIT ─────────────────────────
+loadBookings();
+renderDashboard();
+</script>
+</body>
+</html>

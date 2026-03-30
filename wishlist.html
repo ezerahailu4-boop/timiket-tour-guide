@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wishlist — Timkat Tours Ethiopia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<script src="js/shared.js" data-active="wishlist"></script>
+<main style="padding-top:80px">
+  <div class="page-hero short" style="background-image:url('https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=1600&q=85')">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <div class="section-eyebrow" style="color:var(--gold-light)">Saved</div>
+      <h1 class="page-hero-title">Your Wishlist</h1>
+    </div>
+  </div>
+  <section class="section">
+    <div class="tours-grid" id="wishlistGrid"></div>
+    <div id="wishlistEmpty" style="display:none">
+      <div class="wishlist-empty">
+        <div class="we-icon">♡</div>
+        <h3>Your wishlist is empty</h3>
+        <p>Save tours you love by clicking the heart icon on any tour card.</p>
+        <a href="tours.html" class="btn-primary-lg">Browse Tours →</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/chat.js"></script>
+<script>renderWishlist();</script>
+</body>
+</html>

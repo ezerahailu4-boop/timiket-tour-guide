@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book a Tour — Timkat Tours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<script src="js/shared.js" data-active="booking"></script>
+<main style="padding-top:80px">
+  <div class="page-hero short" style="background-image:url('https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=1600&q=85')">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <div class="section-eyebrow" style="color:var(--gold-light)">Reserve Your Adventure</div>
+      <h1 class="page-hero-title">Book Your Tour</h1>
+      <p>Secure with just 20% deposit — Free cancellation 21 days before</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="booking-layout">
+      <div class="booking-card">
+        <div class="booking-steps">
+          <div class="bstep active"><div class="bstep-num">1</div><div class="bstep-label">Tour &amp; Dates</div></div>
+          <div class="bstep"><div class="bstep-num">2</div><div class="bstep-label">Traveler Info</div></div>
+          <div class="bstep"><div class="bstep-num">3</div><div class="bstep-label">Extras</div></div>
+          <div class="bstep"><div class="bstep-num">4</div><div class="bstep-label">Confirm</div></div>
+        </div>
+        <div class="booking-step-content active" id="bookStep1" style="display:block">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:24px">Choose Your Tour</h3>
+          <div class="form-group">
+            <label class="form-label">Select Tour *</label>
+            <select class="form-input" id="bookTour" onchange="updateBookingPrice()">
+              <option value="">Select a tour</option>
+              <option value="1" data-price="1890">Lalibela Rock-Hewn Churches (5 days)</option>
+              <option value="2" data-price="2450">Danakil Depression Expedition (4 days)</option>
+              <option value="3" data-price="2190">Simien Mountains Trek (7 days)</option>
+              <option value="4" data-price="3200">Omo Valley Tribal Journey (8 days)</option>
+              <option value="5" data-price="980">Harar Ancient City (3 days)</option>
+              <option value="6" data-price="1350">Axum Ancient Kingdom (4 days)</option>
+              <option value="7" data-price="1740">Coffee Origins Journey (6 days)</option>
+              <option value="8" data-price="5800">Ethiopia Complete Circuit (18 days)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Travel Date *</label><input class="form-input" type="date" id="bookDate"></div>
+            <div class="form-group"><label class="form-label">Group Size *</label>
+              <select class="form-input" id="bookGroup" onchange="updateBookingPrice()">
+                <option value="1">1 Person</option><option value="2" selected>2 People</option>
+                <option value="3">3 People</option><option value="4">4 People</option>
+                <option value="5">5 People</option><option value="6">6 People</option>
+              </select>
+            </div>
+          </div>
+          <div style="background:var(--cream);padding:22px;border-radius:4px;margin-bottom:28px;border-left:3px solid var(--gold)">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--gold-dark)" id="pePrice">Select a tour to see pricing</div>
+            <div style="font-size:13px;color:var(--text-light);margin-top:5px">Only 20% deposit required now to secure your spot</div>
+          </div>
+          <button class="btn-step-next" onclick="nextStep(1)">Continue to Traveler Info</button>
+        </div>
+        <div class="booking-step-content" id="bookStep2" style="display:none">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:24px">Traveler Information</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" type="text" id="bFirstName" placeholder="James"></div>
+            <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" type="text" id="bLastName" placeholder="Mitchell"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email *</label><input class="form-input" type="email" id="bEmail" placeholder="james@example.com"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" id="bPhone" placeholder="+1 555 000 0000"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Nationality</label><input class="form-input" type="text" id="bNationality" placeholder="British"></div>
+            <div class="form-group"><label class="form-label">Passport No.</label><input class="form-input" type="text" id="bPassport" placeholder="AB123456"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Special Requirements</label><textarea class="form-input" id="bSpecial" rows="3" placeholder="Dietary requirements, medical conditions..." style="resize:vertical"></textarea></div>
+          <div style="display:flex;gap:12px;margin-top:10px">
+            <button class="btn-outline" onclick="nextStep(-1)">Back</button>
+            <button class="btn-step-next" onclick="nextStep(1)">Continue to Extras</button>
+          </div>
+        </div>
+        <div class="booking-step-content" id="bookStep3" style="display:none">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:24px">Optional Extras</h3>
+          <div class="form-group"><label class="form-label">Accommodation Level</label>
+            <select class="form-input" id="bookAccom" onchange="updateBookingPrice()">
+              <option value="1.0">Standard (included)</option>
+              <option value="1.3" selected>Comfort - upgraded lodges (+30%)</option>
+              <option value="1.6">Premium - boutique and luxury (+60%)</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Guide Option</label>
+            <select class="form-input" id="bookGuide" onchange="updateBookingPrice()">
+              <option value="0">Group guide (included)</option>
+              <option value="300">Dedicated private guide (+$300)</option>
+              <option value="500">Senior specialist guide (+$500)</option>
+            </select>
+          </div>
+          <div style="background:var(--cream);padding:22px;border-radius:4px;margin:24px 0;border-left:3px solid var(--gold)">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--gold-dark)" id="pePrice2">Calculating...</div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn-outline" onclick="nextStep(-1)">Back</button>
+            <button class="btn-step-next" onclick="nextStep(1)">Review Booking</button>
+          </div>
+        </div>
+        <div class="booking-step-content" id="bookStep4" style="display:none">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:24px">Review and Confirm</h3>
+          <div id="bookingSummary" style="margin-bottom:28px;border:1px solid var(--border);border-radius:4px;padding:20px"></div>
+          <div style="background:var(--cream);padding:18px;border-radius:4px;margin-bottom:24px;font-size:14px;color:var(--text-mid);line-height:1.75">By confirming, you agree to our Terms of Service and Cancellation Policy. Only 20% deposit is charged now — remainder due 21 days before departure.</div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px">
+            <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;color:var(--text-mid)"><input type="checkbox" id="agreeTerms"> I agree to the Terms of Service and Cancellation Policy</label>
+            <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;color:var(--text-mid)"><input type="checkbox" id="agreePrivacy"> I agree to the Privacy Policy</label>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn-outline" onclick="nextStep(-1)">Back</button>
+            <button class="btn-step-next" id="submitBtn" onclick="submitBooking()">Confirm Booking</button>
+          </div>
+        </div>
+        <div class="booking-step-content" id="bookSuccess" style="display:none">
+          <div class="booking-success">
+            <div class="success-icon">&#10003;</div>
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:32px;margin-bottom:12px">Booking Confirmed!</h3>
+            <p style="color:var(--text-mid);line-height:1.75;margin-bottom:8px">Our Addis Ababa team will contact you within <strong>24 hours</strong>.</p>
+            <div class="success-ref" style="margin-top:20px">Reference: <strong id="bookingRef"></strong></div>
+            <a href="index.html" class="btn-primary-lg" style="margin-top:32px">Back to Home</a>
+          </div>
+        </div>
+      </div>
+      <div class="booking-sidebar">
+        <div class="bsidebar-card">
+          <div class="bsc-title">Need Help?</div>
+          <p style="font-size:14px;color:var(--text-mid);margin-bottom:16px">Our experts are available 7 days a week.</p>
+          <div class="bsc-contact"><span>&#128222;</span><div><strong>+251 911 234 567</strong><br><small>Mon-Sun, 8am-8pm EAT</small></div></div>
+          <div class="bsc-contact"><span>&#9993;</span><div><strong>hello@timkattours.com</strong><br><small>Reply within 24 hours</small></div></div>
+          <div class="bsc-contact"><span>&#128172;</span><div><strong>AI Chat</strong><br><small>Ask Tigist anything</small></div></div>
+        </div>
+        <div class="bsidebar-card">
+          <div class="bsc-title">Our Promise</div>
+          <div class="promise-item">&#128274; Secure encrypted booking</div>
+          <div class="promise-item">&#8617; Free cancellation 21+ days</div>
+          <div class="promise-item">&#128179; Only 20% deposit now</div>
+          <div class="promise-item">&#9989; Best price guarantee</div>
+          <div class="promise-item">&#11088; ABTA and ATTA accredited</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/chat.js"></script>
+<script>initBooking();</script>
+</body>
+</html>

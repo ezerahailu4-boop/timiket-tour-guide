@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Timkat Tours Ethiopia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<script src="js/shared.js" data-active="contact"></script>
+<main style="padding-top:80px">
+  <div class="page-hero short" style="background-image:url('https://images.unsplash.com/photo-1609220136736-443140cfeaa5?w=1600&q=85')">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <div class="section-eyebrow" style="color:var(--gold-light)">We're Here</div>
+      <h1 class="page-hero-title">Get in Touch</h1>
+      <p>Our team in Addis Ababa responds within 24 hours</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="contact-grid">
+      <!-- Contact Info -->
+      <div>
+        <div class="section-eyebrow">Contact Details</div>
+        <h2 class="section-title">Let's Plan Your <em>Adventure</em></h2>
+        <p class="section-desc" style="margin-bottom:40px">Whether you're ready to book or just starting to dream — our Ethiopia specialists are here to help craft the perfect journey for you.</p>
+        <div class="contact-info-block">
+          <h4>📍 Head Office</h4>
+          <p>Bole Road, Addis Ababa, Ethiopia<br>Near Edna Mall, 3rd Floor</p>
+        </div>
+        <div class="contact-info-block">
+          <h4>📞 Phone</h4>
+          <p><a href="tel:+251911234567">+251 911 234 567</a> (Mon–Sun, 8am–8pm EAT)<br><a href="tel:+447700900123">+44 7700 900 123</a> (UK office, GMT)</p>
+        </div>
+        <div class="contact-info-block">
+          <h4>✉️ Email</h4>
+          <p><a href="mailto:hello@timkattours.com">hello@timkattours.com</a> — General<br><a href="mailto:bookings@timkattours.com">bookings@timkattours.com</a> — Bookings</p>
+        </div>
+        <div class="contact-info-block">
+          <h4>💬 Chat</h4>
+          <p>Use our AI chat widget (bottom right) for instant answers, or WhatsApp us at +251 911 234 567</p>
+        </div>
+
+        <!-- Map placeholder -->
+        <div style="margin-top:40px;border-radius:4px;overflow:hidden;height:280px;background:#e8d5b0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text-mid);border:1px solid var(--border)">
+          📍 Bole Road, Addis Ababa, Ethiopia<br><small style="opacity:0.6">(Map would display here)</small>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div>
+        <div class="section-eyebrow">Send a Message</div>
+        <h2 class="section-title">Start a <em>Conversation</em></h2>
+        <form onsubmit="submitContact(event)" style="margin-top:30px">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name *</label>
+              <input class="form-input" type="text" required placeholder="Abebe">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name *</label>
+              <input class="form-input" type="text" required placeholder="Bekele">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input class="form-input" type="email" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="tel" placeholder="+1 555 000 0000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <select class="form-input">
+              <option value="">Select topic</option>
+              <option>Tour Enquiry</option>
+              <option>Booking Support</option>
+              <option>Custom Tour Request</option>
+              <option>Group / Corporate Travel</option>
+              <option>Media / Press</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Message *</label>
+            <textarea class="form-input" rows="5" required placeholder="Tell us about your ideal Ethiopian adventure — destinations you're excited about, travel dates, group size, budget…" style="resize:vertical"></textarea>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:10px">
+            <input type="checkbox" id="contactNewsletter" style="width:16px;height:16px">
+            <label for="contactNewsletter" style="font-size:14px;color:var(--text-mid)">Subscribe to our monthly Ethiopia travel newsletter</label>
+          </div>
+          <button type="submit" class="btn-primary-lg" style="width:100%;justify-content:center;margin-top:10px">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background:var(--cream)">
+    <div style="max-width:760px;margin:0 auto">
+      <div class="section-eyebrow">FAQ</div>
+      <h2 class="section-title">Common <em>Questions</em></h2>
+      <div id="faqList">
+        ${[
+          ['Do I need a visa to visit Ethiopia?', 'Most nationalities can apply for an Ethiopian eVisa at evisa.gov.et ($52 USD) or get visa on arrival at Addis Ababa Bole International Airport. Processing takes 3–5 business days online. We recommend applying at least 2 weeks before travel.'],
+          ['What vaccinations do I need?', 'Yellow fever vaccination is required if arriving from an endemic country. We strongly recommend: Hepatitis A & B, Typhoid, Tetanus, Rabies (for longer stays), and Malaria prophylaxis for lowland areas including Omo Valley and Danakil. Consult your travel medicine clinic 6–8 weeks before departure.'],
+          ['What is the best time of year to visit?', 'October to June is Ethiopia\'s dry season and the best overall time to visit. October–February offers comfortable temperatures and green post-rain landscapes. July–September brings heavy rains to the highlands. The Danakil is scorching year-round (40–50°C+) but accessible.'],
+          ['How small are your groups?', 'We are committed to small groups: cultural tours max 12 people, adventure tours max 8–10, Danakil expeditions max 8. This gives you more access to sites, deeper community interactions, and a better experience overall.'],
+          ['What is your cancellation policy?', 'We offer free cancellation up to 21 days before your tour start date. Between 21–14 days: 50% of deposit is refunded. Under 14 days: no refund but we can reschedule to a future date. We strongly recommend travel insurance.'],
+          ['Is Ethiopia safe for travelers?', 'Ethiopia is generally safe for travelers in the areas where we operate. Our guides are deeply connected to local communities and current conditions. We monitor all destinations continuously. Some areas require special permits or additional security — we handle all of this for you.'],
+        ].map(([q, a]) => `
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">${q}</div>
+          <div class="faq-a">${a}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destinations — Timkat Tours Ethiopia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.dest-full-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.dest-full-grid .dest-card:first-child { grid-column: span 2; height:420px; }
+@media(max-width:900px){ .dest-full-grid { grid-template-columns:1fr; } .dest-full-grid .dest-card:first-child{grid-column:span 1;height:320px;} }
+.region-strip { display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px; }
+.region-tag { padding:8px 18px;border:1.5px solid var(--border);border-radius:20px;font-size:13px;font-weight:600;color:var(--text-mid);cursor:pointer;transition:0.2s; }
+.region-tag:hover,.region-tag.active { background:var(--gold);color:var(--earth);border-color:var(--gold); }
+</style>
+</head>
+<body>
+<script src="js/shared.js" data-active="destinations"></script>
+<main style="padding-top:80px">
+  <div class="page-hero" style="background-image:url('https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=1600&q=85')">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <div class="section-eyebrow" style="color:var(--gold-light)">Explore Ethiopia</div>
+      <h1 class="page-hero-title">Destinations</h1>
+      <p>Ancient kingdoms, volcanic wonders, and living cultures</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Where Will You Go?</div>
+        <h2 class="section-title">Ethiopia's <em>Iconic</em> Regions</h2>
+        <p class="section-desc">Each destination is a world unto itself — choose your adventure, then let Timkat Tours bring it to life.</p>
+      </div>
+    </div>
+    <div class="dest-full-grid" id="destFullGrid"></div>
+  </section>
+
+  <!-- WHY EACH REGION -->
+  <section class="section" style="background:var(--cream)">
+    <div class="section-eyebrow">At a Glance</div>
+    <h2 class="section-title">What Makes Each <em>Destination</em> Special</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px" id="destHighlights">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/chat.js"></script>
+<script>
+  renderDestinationsFull();
+
+  // Render destination highlights
+  const highlights = [
+    {icon:'🏛️', title:'Ancient History', desc:'Axum, Lalibela, Harar — 3,000 years of continuous civilization'},
+    {icon:'🌋', title:'Extreme Nature', desc:'Danakil lava lakes, Simien peaks, Bale wolf territory'},
+    {icon:'🦁', title:'Endemic Wildlife', desc:'Ethiopian wolf, Gelada baboon, Walia ibex — found nowhere else'},
+    {icon:'🎭', title:'Living Cultures', desc:'Omo Valley tribes practicing traditions unchanged for centuries'},
+  ];
+  document.getElementById('destHighlights').innerHTML = highlights.map(h => `
+    <div style="padding:32px;background:var(--white);border-radius:4px;border-left:3px solid var(--gold)">
+      <div style="font-size:36px;margin-bottom:12px">${h.icon}</div>
+      <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:10px">${h.title}</h4>
+      <p style="font-size:14px;color:var(--text-mid);line-height:1.7">${h.desc}</p>
+    </div>`).join('');
+</script>
+</body>
+</html>
